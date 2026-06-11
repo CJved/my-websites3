@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aeterna Ristorante | Authentic Italian Dining</title>
+    
+    <!-- Fonts: Playfair Display (Elegant Serif) & Inter (Clean Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <!-- Lenis Smooth Scroll -->
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'cream': '#FAF9F6',
+                        'dark': '#1A1A1A',
+                        'terracotta': '#B85C38',
+                        'olive': '#2D4A3E',
+                        'gold': '#D4AF37'
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Inter"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: #FAF9F6;
+            color: #1A1A1A;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #FAF9F6; }
+        ::-webkit-scrollbar-thumb { background: #B85C38; border-radius: 4px; }
+
+        .preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #2D4A3E;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #FAF9F6;
+        }
+        .preloader-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            overflow: hidden;
+        }
+        .preloader-text span {
+            display: inline-block;
+            transform: translateY(100%);
+        }
+
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #B85C38;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transition: transform 0.1s;
+        }
+
+        .reveal-image {
+            clip-path: inset(0 100% 0 0);
+            transition: clip-path 1.2s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+        .reveal-image.active {
+            clip-path: inset(0 0 0 0);
+        }
+
+        .line-mask {
+            overflow: hidden;
+            display: block;
+        }
+        .line-mask span {
+            display: block;
+            transform: translateY(100%);
+        }
+
+        .hover-underline {
+            position: relative;
+            display: inline-block;
+        }
+        .hover-underline::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            transform: scaleX(0);
+            height: 1px;
+            bottom: -2px;
+            left: 0;
+            background-color: #B85C38;
+            transform-origin: bottom right;
+            transition: transform 0.4s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+        .hover-underline:hover::after {
+            transform: scaleX(1);
+            transform-origin: bottom left;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-terracotta selection:text-white">
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot hidden md:block"></div>
+
+    <!-- Preloader -->
+    <div class="preloader">
+        <div class="preloader-text">
+            <span>A</span><span>E</span><span>T</span><span>E</span><span>R</span><span>N</span><span>A</span>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 px-6 py-6 md:px-12 flex justify-between items-center mix-blend-difference text-cream transition-all duration-500" id="navbar">
+        <a href="#" class="font-serif text-2xl md:text-3xl tracking-wider font-semibold">AETERNA</a>
+        <div class="hidden md:flex space-x-8 font-sans text-sm tracking-widest uppercase">
+            <a href="#story" class="hover-underline">Our Story</a>
+            <a href="#menu" class="hover-underline">The Menu</a>
+            <a href="#gallery" class="hover-underline">Gallery</a>
+            <a href="#reservations" class="hover-underline">Reservations</a>
+        </div>
+        <button class="md:hidden text-cream">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative w-full h-screen overflow-hidden flex items-center justify-center">
+        <!-- Parallax Background Image (Elegant Restaurant Interior) -->
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1550966871-3ed3cdb5ed0c?q=80&w=2670&auto=format&fit=crop" 
+                 alt="Elegant Italian Restaurant Interior" 
+                 class="w-full h-full object-cover scale-110" 
+                 id="hero-image">
+            <div class="absolute inset-0 bg-black/40"></div>
+        </div>
+
+        <!-- Hero Content -->
+        <div class="relative z-10 text-center text-cream px-4 max-w-5xl mx-auto">
+            <p class="font-sans text-sm md:text-base tracking-[0.3em] uppercase mb-4 opacity-0" id="hero-subtitle">Est. 1984 • Authentic Italian Cuisine</p>
+            <h1 class="font-serif text-5xl md:text-7xl lg:text-8xl leading-tight mb-8">
+                <div class="line-mask"><span id="hero-title-1">The Art of</span></div>
+                <div class="line-mask"><span id="hero-title-2" class="italic text-terracotta">Italian Dining</span></div>
+            </h1>
+            <div class="mt-8 opacity-0" id="hero-cta">
+                <a href="#reservations" class="group relative inline-flex items-center justify-center px-8 py-3 overflow-hidden font-sans text-sm tracking-widest uppercase border border-cream transition-all duration-300 hover:bg-cream hover:text-dark">
+                    <span class="relative z-10">Book a Table</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 text-cream flex flex-col items-center gap-2 opacity-0" id="scroll-indicator">
+            <span class="font-sans text-[10px] tracking-widest uppercase">Scroll</span>
+            <div class="w-[1px] h-12 bg-cream/50 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-1/2 bg-cream animate-[scrollDown_2s_infinite]"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- About Section (Our Story) -->
+    <section id="story" class="py-24 md:py-32 px-6 md:px-12 bg-cream">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+            <div class="relative order-2 md:order-1">
+                <div class="reveal-image aspect-[3/4] overflow-hidden rounded-sm">
+                    <img src="https://images.unsplash.com/photo-1556910103-1c02745aae4d?q=80&w=2670&auto=format&fit=crop" 
+                         alt="Chef preparing fresh pasta" 
+                         class="w-full h-full object-cover hover:scale-105 transition-transform duration-1000 ease-out"
+                         id="about-image">
+                </div>
+                <!-- Decorative element -->
+                <div class="absolute -bottom-6 -right-6 w-32 h-32 border border-terracotta/30 -z-10"></div>
+            </div>
+            
+            <div class="order-1 md:order-2 space-y-8">
+                <span class="font-sans text-terracotta text-sm tracking-[0.2em] uppercase block reveal-text">Our Story</span>
+                <h2 class="font-serif text-4xl md:text-5xl lg:text-6xl leading-tight reveal-text">
+                    Where family recipes meet timeless <span class="italic text-olive">elegance</span>.
+                </h2>
+                <p class="font-sans text-dark/70 leading-relaxed text-lg reveal-text">
+                    For three generations, we have guarded the essence of true Italian cuisine. We believe that great food is not just about sustenance, but about connection. From hand-rolled pasta made daily to tomatoes imported straight from the slopes of Mount Vesuvius, every ingredient tells a story of passion, tradition, and an unwavering commitment to authenticity.
+                </p>
+                <a href="#menu" class="inline-flex items-center gap-2 font-sans text-sm tracking-widest uppercase text-dark hover:text-terracotta transition-colors group reveal-text">
+                    Explore our menu
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transform group-hover:translate-x-2 transition-transform"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu Specialties Section -->
+    <section id="menu" class="py-24 bg-olive text-cream relative overflow-hidden">
+        <!-- Background texture -->
+        <div class="absolute inset-0 opacity-5 pointer-events-none" style="background-image: url('data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'1\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
+
+        <div class="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
+            <div class="text-center mb-20">
+                <span class="font-sans text-terracotta text-sm tracking-[0.2em] uppercase block mb-4">The Menu</span>
+                <h2 class="font-serif text-4xl md:text-5xl">Culinary Masterpieces</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Card 1 -->
+                <div class="group cursor-pointer experience-card">
+                    <div class="aspect-[4/5] overflow-hidden mb-6 relative">
+                        <img src="https://images.unsplash.com/photo-1626844131082-256783844137?q=80&w=2535&auto=format&fit=crop" 
+                             alt="Fresh Handmade Pasta" 
+                             class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors duration-500"></div>
+                    </div>
+                    <h3 class="font-serif text-2xl mb-2 group-hover:text-terracotta transition-colors">Handmade Pasta</h3>
+                    <p class="font-sans text-sm text-cream/70 leading-relaxed">Rolled fresh daily using traditional bronze dies. Served with slow-simmered ragù or simple, premium olive oil and aged Parmigiano.</p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="group cursor-pointer experience-card md:mt-12">
+                    <div class="aspect-[4/5] overflow-hidden mb-6 relative">
+                        <img src="https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?q=80&w=2670&auto=format&fit=crop" 
+                             alt="Curated Italian Wines" 
+                             class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors duration-500"></div>
+                    </div>
+                    <h3 class="font-serif text-2xl mb-2 group-hover:text-terracotta transition-colors">Curated Wines</h3>
+                    <p class="font-sans text-sm text-cream/70 leading-relaxed">An extensive cellar featuring rare vintages from Tuscany, Piedmont, and Sicily, carefully selected by our master sommelier.</p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="group cursor-pointer experience-card">
+                    <div class="aspect-[4/5] overflow-hidden mb-6 relative">
+                        <img src="https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?q=80&w=2576&auto=format&fit=crop" 
+                             alt="Classic Tiramisu" 
+                             class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors duration-500"></div>
+                    </div>
+                    <h3 class="font-serif text-2xl mb-2 group-hover:text-terracotta transition-colors">Dolci & Desserts</h3>
+                    <p class="font-sans text-sm text-cream/70 leading-relaxed">The perfect finale. From our classic, espresso-soaked Tiramisu to delicate, house-made Panna Cotta with seasonal berries.</p>
+                </div>
+            </div>
+            
+            <div class="text-center mt-16">
+                <a href="#" class="inline-flex items-center justify-center px-10 py-4 font-sans text-sm tracking-widest uppercase border border-cream text-cream hover:bg-cream hover:text-olive transition-all duration-300">
+                    View Full Menu
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Parallax Quote Section -->
+    <section class="relative h-[60vh] flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=2670&auto=format&fit=crop" 
+                 alt="Beautiful Italian Food Spread" 
+                 class="w-full h-full object-cover" 
+                 id="parallax-bg">
+            <div class="absolute inset-0 bg-olive/70"></div>
+        </div>
+        <div class="relative z-10 text-center px-6 max-w-4xl mx-auto">
+            <blockquote class="font-serif text-3xl md:text-5xl text-cream italic leading-tight">
+                "Cooking is an act of love, a gift, a way of sharing with others."
+            </blockquote>
+            <cite class="block mt-6 font-sans text-sm tracking-widest uppercase text-terracotta not-italic">— The Aeterna Philosophy</cite>
+        </div>
+    </section>
+
+    <!-- Reservations / Footer -->
+    <footer id="reservations" class="bg-dark text-cream pt-24 pb-12 px-6 md:px-12">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+            <div class="md:col-span-2">
+                <h2 class="font-serif text-4xl mb-6">Aeterna</h2>
+                <p class="font-sans text-cream/60 max-w-sm leading-relaxed mb-8">
+                    We invite you to join us for an unforgettable dining experience. For parties larger than eight or private event inquiries, please contact us directly.
+                </p>
+                <a href="#" class="inline-flex items-center justify-center px-8 py-3 bg-terracotta text-white font-sans text-sm tracking-widest uppercase hover:bg-terracotta/90 transition-all duration-300">
+                    Reserve a Table
+                </a>
+            </div>
+            
+            <div>
+                <h4 class="font-sans text-sm tracking-widest uppercase mb-6 text-terracotta">Hours</h4>
+                <ul class="space-y-4 font-sans text-cream/70 text-sm">
+                    <li class="flex justify-between"><span>Mon - Thu</span> <span>5:00 PM - 10:00 PM</span></li>
+                    <li class="flex justify-between"><span>Fri - Sat</span> <span>5:00 PM - 11:00 PM</span></li>
+                    <li class="flex justify-between"><span>Sunday</span> <span>4:00 PM - 9:30 PM</span></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-sans text-sm tracking-widest uppercase mb-6 text-terracotta">Contact</h4>
+                <ul class="space-y-4 font-sans text-cream/70 text-sm">
+                    <li>42 Grove Street</li>
+                    <li>New York, NY 10014</li>
+                    <li class="pt-2"><a href="mailto:reservations@aeterna.com" class="hover:text-terracotta transition-colors">reservations@aeterna.com</a></li>
+                    <li>+1 (212) 555-0198</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="max-w-7xl mx-auto pt-8 border-t border-cream/10 flex flex-col md:flex-row justify-between items-center gap-4">
+            <p class="font-sans text-xs text-cream/40">&copy; 2023 Aeterna Ristorante. All rights reserved.</p>
+            <div class="flex gap-6">
+                <a href="#" class="font-sans text-xs text-cream/40 hover:text-cream transition-colors">Instagram</a>
+                <a href="#" class="font-sans text-xs text-cream/40 hover:text-cream transition-colors">Facebook</a>
+                <a href="#" class="font-sans text-xs text-cream/40 hover:text-cream transition-colors">Privacy Policy</a>
+           
+</div>
+</div>
+    </footer>
+
+    <!-- Animations Script -->
+    <script>
+        // 1. Initialize Lenis for Buttery Smooth Scrolling
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            direction: 'vertical',
+            gestureDirection: 'vertical',
+            smooth: true,
+            mouseMultiplier: 1,
+            smoothTouch: false,
+            touchMultiplier: 2,
+        });
+
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // Connect Lenis to GSAP ScrollTrigger
+        gsap.registerPlugin(ScrollTrigger);
+        
+        // 2. Preloader Animation
+        const preloaderTl = gsap.timeline();
+        
+        preloaderTl.to('.preloader-text span', {
+            y: '0%',
+            duration: 1,
+            stagger: 0.05,
+            ease: 'power4.out',
+            delay: 0.2
+        })
+        .to('.preloader-text span', {
+            y: '-100%',
+            duration: 0.8,
+            stagger: 0.05,
+            ease: 'power4.in',
+            delay: 0.5
+        })
+        .to('.preloader', {
+            y: '-100%',
+            duration: 1,
+            ease: 'power4.inOut'
+        })
+        .from('#hero-image', {
+            scale: 1.2,
+            duration: 1.5,
+            ease: 'power2.out'
+        }, "-=0.5")
+        .to('#hero-subtitle', {
+            opacity: 1,
+            y: 0,
+            duration: 1,
+            ease: 'power3.out'
+        }, "-=1")
+        .to('#hero-title-1', {
+            y: '0%',
+            duration: 1.2,
+            ease: 'power4.out'
+        }, "-=0.8")
+        .to('#hero-title-2', {
+            y: '0%',
+            duration: 1.2,
+            ease: 'power4.out'
+        }, "-=1.0")
+        .to('#hero-cta', {
+            opacity: 1,
+            y: 0,
+            duration: 1,
+            ease: 'power3.out'
+        }, "-=0.8")
+        .to('#scroll-indicator', {
+            opacity: 1,
+            duration: 1
+        }, "-=0.5");
+
+        // 3. Hero Parallax on Scroll
+        gsap.to('#hero-image', {
+            yPercent: 20,
+            ease: 'none',
+            scrollTrigger: {
+                trigger: 'header',
+                start: 'top top',
+                end: 'bottom top',
+                scrub: true
+            }
+        });
+
+        // 4. Reveal Animations for Sections
+        gsap.utils.toArray('.reveal-text').forEach(text => {
+            gsap.from(text, {
+                y: 50,
+                opacity: 0,
+                duration: 1,
+                ease: 'power3.out',
+                scrollTrigger: {
+                    trigger: text,
+                    start: 'top 85%',
+                    toggleActions: 'play none none reverse'
+                }
+            });
+        });
+
+        // Image reveal mask
+        ScrollTrigger.create({
+            trigger: '#about-image',
+            start: 'top 80%',
+            onEnter: () => document.querySelector('.reveal-image').classList.add('active')
+        });
+
+        // 5. Experience Cards Stagger
+        gsap.from('.experience-card', {
+            y: 100,
+            opacity: 0,
+            duration: 1,
+            stagger: 0.2,
+            ease: 'power3.out',
+            scrollTrigger: {
+                trigger: '#menu',
+                start: 'top 70%'
+            }
+        });
+
+        // 6. Parallax Quote Background
+        gsap.to('#parallax-bg', {
+            yPercent: -15,
+            ease: 'none',
+            scrollTrigger: {
+                trigger: '#parallax-bg',
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: true
+            }
+        });
+
+        // 7. Custom Cursor Logic (Desktop only)
+        const cursor = document.querySelector('.cursor-dot');
+        if (window.matchMedia("(min-width: 768px)").matches) {
+            document.addEventListener('mousemove', (e) => {
+                gsap.to(cursor, {
+                    x: e.clientX - 4,
+                    y: e.clientY - 4,
+                    duration: 0.1,
+                    ease: 'power2.out'
+                });
+            });
+
+            const hoverElements = document.querySelectorAll('a, button, .experience-card');
+            hoverElements.forEach(el => {
+                el.addEventListener('mouseenter', () => {
+                    gsap.to(cursor, { scale: 4, duration: 0.3 });
+                });
+                el.addEventListener('mouseleave', () => {
+                    gsap.to(cursor, { scale: 1, duration: 0.3 });
+                });
+            });
+        }
+
+        // 8. Navbar background on scroll
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.remove('mix-blend-difference', 'text-cream');
+                navbar.classList.add('bg-cream/90', 'backdrop-blur-md', 'text-dark', 'shadow-sm');
+            } else {
+                navbar.classList.add('mix-blend-difference', 'text-cream');
+                navbar.classList.remove('bg-cream/90', 'backdrop-blur-md', 'text-dark', 'shadow-sm');
+            }
+        }, { passive: true });
+
+    </script>
+    
+    <style>
+        @keyframes scrollDown {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(200%); }
+        }
+    </style>
+</body>
+</html>
